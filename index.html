@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>平行板电容器 · 数字孪生实验平台</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M4 6h16M4 18h16M12 8v8"/>
+          <path d="M8 3v6M16 3v6M8 15v6M16 15v6"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>平行板电容器 <span>数字孪生平台</span></h1>
+        <p>C = ε₀·εᵣ·S / d &nbsp;·&nbsp; 参数可调 · 实时交互 · 物理精确</p>
+      </div>
+    </div>
+
+    <nav class="tabs" id="tabs">
+      <button class="active" data-tab="lab">实验平台</button>
+      <button data-tab="sensor">微创手术传感</button>
+    </nav>
+
+    <div class="sync-badge"><span class="dot"></span>孪生体实时同步</div>
+  </header>
+
+  <main>
+    <!-- ================= 实验平台 ================= -->
+    <section id="tab-lab" class="tab-pane active">
+      <div class="stage">
+        <div id="viewport"></div>
+
+        <div class="vp-chips" id="vpChips">
+          <span>S = 100 cm²</span><span>d = 5.0 mm</span><span>U = 100 V</span><span>εᵣ = 1.0</span>
+        </div>
+
+        <div class="vp-legend">
+          <span><i class="lg-field"></i>电场线 E</span>
+          <span><i class="lg-plus"></i>正电荷 +Q</span>
+          <span><i class="lg-minus"></i>负电荷 −Q</span>
+          <span><i class="lg-dielectric"></i>电介质</span>
+        </div>
+
+        <div class="vp-tip">左键拖动极板调节间距 d · 空白处拖动旋转视角 · 滚轮缩放</div>
+      </div>
+
+      <aside class="panel">
+        <section class="card">
+          <div class="card-head">
+            <h2>参数控制台</h2>
+            <span class="hint">全参数联动</span>
+          </div>
+
+          <div class="mode-switch" id="modeSwitch">
+            <button class="active" data-mode="voltage">接电源 · U 恒定</button>
+            <button data-mode="charge">断开电源 · Q 恒定</button>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-label"><span>极板正对面积 S</span><span class="value" id="sVal">100 cm²</span></div>
+            <input type="range" id="sInput" min="1" max="200" step="1" value="100">
+            <div class="slider-ends"><span>1 cm²</span><span>200 cm²</span></div>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-label"><span>极板间距 d</span><span class="value" id="dVal">5.0 mm</span></div>
+            <input type="range" id="dInput" min="0.5" max="20" step="0.1" value="5">
+            <div class="slider-ends"><span>0.5 mm</span><span>20 mm</span></div>
+          </div>
+
+          <div class="slider-row" id="uRow">
+            <div class="slider-label"><span>极板电压 U</span><span class="value" id="uSliderVal">100 V</span></div>
+            <input type="range" id="uInput" min="1" max="500" step="1" value="100">
+            <div class="slider-ends"><span>1 V</span><span>500 V</span></div>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-label"><span>介质相对介电常数 εᵣ</span><span class="value" id="erVal">1.0</span></div>
+            <input type="range" id="erInput" min="1" max="10" step="0.1" value="1">
+            <div class="slider-ends"><span>空气 1.0</span><span>陶瓷 10</span></div>
+          </div>
+
+          <div class="presets">
+            <button data-preset="default">教学默认</button>
+            <button data-preset="precise">小面积精密</button>
+            <button data-preset="dielectric">高介电介质</button>
+          </div>
+
+          <div class="mode-hint" id="modeHint"></div>
+        </section>
+
+        <section class="card readout-card">
+          <div class="cap-main">
+            <span class="cap-label">实时电容 C</span>
+            <div class="cap-value"><span id="cVal">17.71</span><span class="unit" id="cUnit">pF</span></div>
+            <div class="cap-sub" id="capSub">相对空气、d = 5.0 mm 状态</div>
+          </div>
+          <div class="readout-grid">
+            <div><span>电荷量 Q</span><b id="qVal">—</b></div>
+            <div><span>极板电压 U</span><b id="uVal">—</b></div>
+            <div><span>场强 E</span><b id="eVal">—</b></div>
+            <div><span>储能 W</span><b id="wVal">—</b></div>
+            <div><span>面电荷密度 σ</span><b id="sigmaVal">—</b></div>
+            <div><span>灵敏度 ∂C/∂d</span><b id="dcddVal">—</b></div>
+          </div>
+        </section>
+
+        <section class="card chart-card">
+          <div class="card-head">
+            <h2>C – d 特性曲线</h2>
+            <span class="hint">拖动曲线可调节 d</span>
+          </div>
+          <canvas id="chart"></canvas>
+        </section>
+
+        <section class="card formula-card">
+          <div class="f-line">C = ε₀·εᵣ·S / d</div>
+          <div class="f-sub" id="formulaSub">—</div>
+          <div class="f-aux">
+            <span>E = U / d</span><span>Q = C·U</span><span>W = ½C·U²</span>
+          </div>
+        </section>
+      </aside>
+    </section>
+
+    <!-- ================= 微创手术传感 ================= -->
+    <section id="tab-sensor" class="tab-pane">
+      <div class="sensor-wrap">
+        <div class="card sensor-stage-card">
+          <div class="card-head">
+            <h2>电容式微位移传感 · 微创手术机器人</h2>
+            <span class="hint">拖动画面或滑块改变极板间距 δ</span>
+          </div>
+          <canvas id="sensorCanvas"></canvas>
+        </div>
+
+        <aside class="panel">
+          <section class="card">
+            <div class="card-head"><h2>传感器控制</h2><span class="hint">A = 25 mm² · δ₀ = 250 µm</span></div>
+
+            <div class="slider-row">
+              <div class="slider-label"><span>极板间距 δ</span><span class="value" id="deltaVal">250 µm</span></div>
+              <input type="range" id="deltaInput" min="20" max="500" step="1" value="250">
+              <div class="slider-ends"><span>20 µm</span><span>500 µm</span></div>
+            </div>
+
+            <div class="presets">
+              <button data-delta="250">基准 250 µm</button>
+              <button data-delta="120">接近组织</button>
+              <button data-delta="40">危险距离</button>
+            </div>
+
+            <div class="sensor-status" id="sensorStatus"></div>
+          </section>
+
+          <section class="card readout-card">
+            <div class="cap-main">
+              <span class="cap-label">传感电容 C</span>
+              <div class="cap-value"><span id="scVal">0.885</span><span class="unit">pF</span></div>
+            </div>
+            <div class="readout-grid">
+              <div><span>相对变化 ΔC/C₀</span><b id="scDelta">—</b></div>
+              <div><span>灵敏度 ∂C/∂δ</span><b id="scSens">—</b></div>
+              <div><span>1 µm 位移变化</span><b id="scStep">—</b></div>
+              <div><span>位移分辨率</span><b>1.0 µm</b></div>
+            </div>
+          </section>
+
+          <section class="card chart-card">
+            <div class="card-head"><h2>C – δ 响应曲线</h2><span class="hint">非线性反比</span></div>
+            <canvas id="sensorChart"></canvas>
+          </section>
+
+          <section class="card formula-card">
+            <div class="f-line">C = ε₀·εᵣ·A / δ</div>
+            <div class="f-sub">ΔC / C₀ = δ₀/δ − 1</div>
+            <div class="f-aux"><span>∂C/∂δ = −ε₀εᵣA / δ²</span></div>
+          </section>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <script src="lib/three.min.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
